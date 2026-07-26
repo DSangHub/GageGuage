@@ -2,9 +2,7 @@
 
 Landing page for GageGuage — a gas and grocery spending tracker with rewards.
 
-## Preview
-
-Open `index.html` in a browser, or serve locally:
+## Preview locally
 
 ```bash
 python3 -m http.server 8080
@@ -12,36 +10,28 @@ python3 -m http.server 8080
 
 Then visit [http://localhost:8080](http://localhost:8080).
 
-## Custom domain
+## Custom domain: gageguage.com
 
-Production site: [https://gageguage.com](https://gageguage.com)
+### Why the site is not loading
 
-This repo is configured for GitHub Pages with the custom domain `gageguage.com` (`CNAME`).
+DNS is pointed at GitHub, but **GitHub Pages is still turned off** for this repo (`has_pages: false`). Until that one setting is enabled, every visit to `gageguage.com` returns GitHub's "Site not found" page.
 
-### Fix: domain shows GitHub / "Site not found"
+This cannot be enabled by the deploy bot. **You must do it once in the browser.**
 
-The site files are on `main`, but **GitHub Pages is not enabled yet**. The deploy workflow fails until you turn it on:
+### Enable the site (required — 60 seconds)
 
-1. Open **[Settings → Pages](https://github.com/DSangHub/GageGuage/settings/pages)**
-2. Under **Build and deployment**, set **Source** to **GitHub Actions**
-3. Under **Custom domain**, enter `gageguage.com` and click **Save**
-4. Go to **[Actions](https://github.com/DSangHub/GageGuage/actions)** → **Deploy to GitHub Pages** → **Re-run all jobs**
-5. After DNS verifies (a few minutes), enable **Enforce HTTPS**
+1. Open **[github.com/DSangHub/GageGuage/settings/pages](https://github.com/DSangHub/GageGuage/settings/pages)**
+2. Under **Build and deployment** → **Source**, choose **Deploy from a branch**
+3. Under **Branch**, select **`main`** and **`/ (root)`**, then click **Save**
+4. Wait 1–2 minutes, then open [https://dsanghub.github.io/GageGuage/](https://dsanghub.github.io/GageGuage/) — you should see the GageGuage hero page
+5. Under **Custom domain**, enter `gageguage.com` and click **Save**
+6. When DNS checks pass, enable **Enforce HTTPS**
 
-Until step 1 is done, `gageguage.com` will show GitHub's "There isn't a GitHub Pages site here" page instead of the landing page.
-
-### Fix: Namecheap URL forward (required)
-
-Your apex domain (`gageguage.com`) currently has a **Namecheap URL Redirect** that forwards HTTP traffic to `www`. That blocks GitHub Pages from serving the site.
-
-In Namecheap → **Domain List** → `gageguage.com` → **Manage** → **Redirect Domain** (or **URL Redirect Record**):
-
-- **Delete** any redirect/forward for `@` or the bare domain
-- Keep **only** the DNS records below (no parking, no forwarding)
+The `CNAME` file in this repo tells GitHub to serve the site on `gageguage.com` once step 5 is done.
 
 ### DNS records (Namecheap)
 
-In **Advanced DNS**, use **only** these records for `gageguage.com`:
+In **Advanced DNS**, you must have **only** these five records. Delete everything else for `@` and `www` (including URL Redirect, parking, and extra A records).
 
 | Type | Host | Value |
 |------|------|-------|
@@ -51,15 +41,22 @@ In **Advanced DNS**, use **only** these records for `gageguage.com`:
 | A | `@` | `185.199.111.153` |
 | CNAME | `www` | `dsanghub.github.io` |
 
-Remove any extra A record pointing to `192.64.119.100` (Namecheap parking/forward).
+**Remove these if present:**
 
-GitHub may take up to 24 hours to verify the domain and issue TLS. After Pages is enabled, the default URL `https://dsanghub.github.io/GageGuage/` will also work.
+- A record for `@` → `192.64.119.100` (Namecheap parking — still active as of last check)
+- Any **URL Redirect Record** or **Domain Forward** on `@` or `www`
+
+To verify from a terminal:
+
+```bash
+dig +short gageguage.com A
+```
+
+You should see **only** the four `185.199.x.x` addresses. If `192.64.119.100` appears, the parking record is still there.
 
 ## Hero section
-
-The hero includes:
 
 - Navigation with brand, links, and CTA
 - Headline, subcopy, and dual CTAs
 - Trust line (4x gas, 3x groceries, $0 annual fee)
-- Interactive-style gauge card with SVG arc, needle, and savings breakdown
+- Gauge card with SVG arc, needle, and savings breakdown
