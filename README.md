@@ -18,19 +18,30 @@ Production site: [https://gageguage.com](https://gageguage.com)
 
 This repo is configured for GitHub Pages with the custom domain `gageguage.com` (`CNAME`).
 
-### One-time GitHub setup
+### Fix: domain shows GitHub / "Site not found"
 
-1. Merge to `main`.
-2. In the repo, go to **Settings → Pages**.
-3. Under **Build and deployment**, set **Source** to **GitHub Actions**.
-4. Under **Custom domain**, enter `gageguage.com` and save.
-5. Enable **Enforce HTTPS** once DNS has propagated.
+The site files are on `main`, but **GitHub Pages is not enabled yet**. The deploy workflow fails until you turn it on:
 
-The `Deploy to GitHub Pages` workflow publishes `index.html` on every push to `main`.
+1. Open **[Settings → Pages](https://github.com/DSangHub/GageGuage/settings/pages)**
+2. Under **Build and deployment**, set **Source** to **GitHub Actions**
+3. Under **Custom domain**, enter `gageguage.com` and click **Save**
+4. Go to **[Actions](https://github.com/DSangHub/GageGuage/actions)** → **Deploy to GitHub Pages** → **Re-run all jobs**
+5. After DNS verifies (a few minutes), enable **Enforce HTTPS**
+
+Until step 1 is done, `gageguage.com` will show GitHub's "There isn't a GitHub Pages site here" page instead of the landing page.
+
+### Fix: Namecheap URL forward (required)
+
+Your apex domain (`gageguage.com`) currently has a **Namecheap URL Redirect** that forwards HTTP traffic to `www`. That blocks GitHub Pages from serving the site.
+
+In Namecheap → **Domain List** → `gageguage.com` → **Manage** → **Redirect Domain** (or **URL Redirect Record**):
+
+- **Delete** any redirect/forward for `@` or the bare domain
+- Keep **only** the DNS records below (no parking, no forwarding)
 
 ### DNS records (Namecheap)
 
-Add these in your domain registrar for `gageguage.com`:
+In **Advanced DNS**, use **only** these records for `gageguage.com`:
 
 | Type | Host | Value |
 |------|------|-------|
@@ -40,7 +51,9 @@ Add these in your domain registrar for `gageguage.com`:
 | A | `@` | `185.199.111.153` |
 | CNAME | `www` | `dsanghub.github.io` |
 
-GitHub may take up to 24 hours to verify the domain and issue TLS. Until then, the default Pages URL (`https://dsanghub.github.io/GageGuage/`) will work after the first deploy.
+Remove any extra A record pointing to `192.64.119.100` (Namecheap parking/forward).
+
+GitHub may take up to 24 hours to verify the domain and issue TLS. After Pages is enabled, the default URL `https://dsanghub.github.io/GageGuage/` will also work.
 
 ## Hero section
 
